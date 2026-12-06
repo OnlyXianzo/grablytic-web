@@ -4,6 +4,14 @@ import { androidDownloads, linuxDownloads, windowsDownloads, REL, TAG, REPO } fr
 import stats from '../data/stats.json';
 import TerminalBlock from '../components/TerminalBlock.astro';
 
+const debX64 = linuxDownloads.find((item) => item.arch === 'x64' && item.file.endsWith('.deb'))?.file;
+const debArm64 = linuxDownloads.find((item) => item.arch === 'arm64' && item.file.endsWith('.deb'))?.file;
+const rpmX64 = linuxDownloads.find((item) => item.arch === 'x64' && item.file.endsWith('.rpm'))?.file;
+const archX64 = linuxDownloads.find((item) => item.arch === 'x64' && item.file.endsWith('.pkg.tar.zst'))?.file;
+if (!debX64 || !debArm64 || !rpmX64 || !archX64) {
+  throw new Error('Missing Linux release asset for an install command');
+}
+
 function formatMB(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
@@ -89,33 +97,33 @@ function formatMB(bytes: number): string {
           <div>
             <p class="font-mono text-(--color-ink-faint) mb-1"># Debian / Ubuntu / Mint (x64 — apt resolves dependencies):</p>
             <div class="flex items-start gap-2">
-              <code class="text-(--color-terracotta) block overflow-x-auto select-all flex-1 font-mono">curl -LO {REL}/grablytic_0.0.2_amd64.deb && sudo apt install ./grablytic_0.0.2_amd64.deb</code>
+              <code class="text-(--color-terracotta) block overflow-x-auto select-all flex-1 font-mono">curl -LO {REL}/{debX64} && sudo apt install ./{debX64}</code>
               <button data-copy class="shrink-0 text-xs px-2 py-1 rounded border border-(--color-line)/40 hover:border-(--color-terracotta)/50 transition" aria-label="Copy Debian install command">Copy</button>
             </div>
             <p class="font-mono text-(--color-ink-faint) mt-2 mb-1"># ARM64 variant:</p>
             <div class="flex items-start gap-2">
-              <code class="text-(--color-terracotta) block overflow-x-auto select-all flex-1 font-mono">curl -LO {REL}/grablytic_0.0.2_arm64.deb && sudo apt install ./grablytic_0.0.2_arm64.deb</code>
+              <code class="text-(--color-terracotta) block overflow-x-auto select-all flex-1 font-mono">curl -LO {REL}/{debArm64} && sudo apt install ./{debArm64}</code>
               <button data-copy class="shrink-0 text-xs px-2 py-1 rounded border border-(--color-line)/40 hover:border-(--color-terracotta)/50 transition" aria-label="Copy ARM64 Debian install command">Copy</button>
             </div>
           </div>
           <div>
             <p class="font-mono text-(--color-ink-faint) mb-1"># Fedora / RHEL / openSUSE (x64 — direct URL install):</p>
             <div class="flex items-start gap-2">
-              <code class="text-(--color-terracotta) block overflow-x-auto select-all flex-1 font-mono">sudo dnf install {REL}/grablytic-0.0.2-1.x86_64.rpm</code>
+              <code class="text-(--color-terracotta) block overflow-x-auto select-all flex-1 font-mono">sudo dnf install {REL}/{rpmX64}</code>
               <button data-copy class="shrink-0 text-xs px-2 py-1 rounded border border-(--color-line)/40 hover:border-(--color-terracotta)/50 transition" aria-label="Copy Fedora install command">Copy</button>
             </div>
             <div class="flex items-start gap-2 mt-2">
-              <code class="text-(--color-terracotta) block overflow-x-auto select-all flex-1 font-mono">sudo zypper install {REL}/grablytic-0.0.2-1.x86_64.rpm</code>
+              <code class="text-(--color-terracotta) block overflow-x-auto select-all flex-1 font-mono">sudo zypper install {REL}/{rpmX64}</code>
               <button data-copy class="shrink-0 text-xs px-2 py-1 rounded border border-(--color-line)/40 hover:border-(--color-terracotta)/50 transition" aria-label="Copy openSUSE install command">Copy</button>
             </div>
           </div>
           <div>
             <p class="font-mono text-(--color-ink-faint) mb-1"># Arch / Manjaro / EndeavourOS (x64 — today; AUR submission pending):</p>
             <div class="flex items-start gap-2">
-              <code class="text-(--color-terracotta) block overflow-x-auto select-all flex-1 font-mono">sudo pacman -U {REL}/grablytic-0.0.2-1-x86_64.pkg.tar.zst</code>
+              <code class="text-(--color-terracotta) block overflow-x-auto select-all flex-1 font-mono">sudo pacman -U {REL}/{archX64}</code>
               <button data-copy class="shrink-0 text-xs px-2 py-1 rounded border border-(--color-line)/40 hover:border-(--color-terracotta)/50 transition" aria-label="Copy Arch install command">Copy</button>
             </div>
-            <p class="font-mono text-(--color-ink-faint) mt-2">With helpers: <code class="text-(--color-terracotta)">yay -U {REL}/grablytic-0.0.2-1-x86_64.pkg.tar.zst</code> or <code class="text-(--color-terracotta)">paru -U {REL}/grablytic-0.0.2-1-x86_64.pkg.tar.zst</code> — AUR package (<code class="text-(--color-terracotta)">grablytic-bin</code>) pending, not installable yet.</p>
+            <p class="font-mono text-(--color-ink-faint) mt-2">With helpers: <code class="text-(--color-terracotta)">yay -U {REL}/{archX64}</code> or <code class="text-(--color-terracotta)">paru -U {REL}/{archX64}</code> — AUR package (<code class="text-(--color-terracotta)">grablytic-bin</code>) pending, not installable yet.</p>
           </div>
         </div>
 
@@ -173,8 +181,8 @@ function formatMB(bytes: number): string {
           </div>
         ))}
         <div class="p-3.5 rounded-lg bg-(--color-tile-lowest) border border-(--color-tile-highest) text-xs text-(--color-ink-muted)">
-          <p class="font-mono text-(--color-ink-faint) mb-1"># WinGet (submission pending — portable .zip above works today):</p>
-          <code class="text-(--color-ink-faint) block overflow-x-auto select-all">winget install OnlyXianzo.Grablytic</code>
+          <p class="font-mono text-(--color-ink-faint) mb-1"># WinGet (Windows x64):</p>
+          <code class="text-(--color-ink-faint) block overflow-x-auto select-all">winget install --id OnlyXianzo.Grablytic --exact --source winget</code>
         </div>
       </div></div></div>
     </details>
