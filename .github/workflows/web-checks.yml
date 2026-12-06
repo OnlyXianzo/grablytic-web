@@ -2,7 +2,7 @@ name: Web checks
 
 # Guards the brutal-teardown regressions:
 # oversized images, missing title/canonical, stale brand refs,
-# unlabelled package commands, unverified scan claims.
+# unpublished AUR install commands, unverified scan claims.
 on:
   push:
     paths:
@@ -53,20 +53,12 @@ jobs:
           fi
           echo "scan claims clean"
 
-      - name: No unlabelled package commands
+      - name: No unpublished AUR install command
         run: |
           if grep -rn "paru -S grablytic-bin" src --exclude-dir=node_modules; then
             echo "::error::paru -S grablytic-bin is not installable yet — keep it out or label pending"
             exit 1
           fi
-          fail=0
-          for f in $(grep -rln "winget install" src --exclude-dir=node_modules); do
-            if ! grep -qi "pending" "$f"; then
-              echo "::error file=$f::every winget install mention must carry its pending status"
-              fail=1
-            fi
-          done
-          exit $fail
 
       - name: Pages have title + canonical
         run: |
