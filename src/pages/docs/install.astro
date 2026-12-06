@@ -7,6 +7,15 @@ import { TAG, REL, REPO, androidDownloads, linuxDownloads, windowsDownloads } fr
 import stats from '../../data/stats.json';
 import '../../styles/global.css';
 
+const debX64 = linuxDownloads.find((item) => item.arch === 'x64' && item.file.endsWith('.deb'))?.file;
+const debArm64 = linuxDownloads.find((item) => item.arch === 'arm64' && item.file.endsWith('.deb'))?.file;
+const rpmX64 = linuxDownloads.find((item) => item.arch === 'x64' && item.file.endsWith('.rpm'))?.file;
+const archX64 = linuxDownloads.find((item) => item.arch === 'x64' && item.file.endsWith('.pkg.tar.zst'))?.file;
+const tarX64 = linuxDownloads.find((item) => item.arch === 'x64' && item.file.endsWith('.tar.gz'))?.file;
+if (!debX64 || !debArm64 || !rpmX64 || !archX64 || !tarX64) {
+  throw new Error('Missing Linux release asset for an install command');
+}
+
 function formatMB(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
@@ -186,20 +195,21 @@ const howtoJsonLd = {
       <div class="paper-tile p-5 sm:p-6 mt-4 text-xs sm:text-sm text-(--color-ink-muted) space-y-4">
         <div>
           <p class="font-semibold text-(--color-ink) mb-1">Debian / Ubuntu / Mint (apt resolves dependencies):</p>
-          <code class="text-(--color-terracotta) block overflow-x-auto select-all font-mono">curl -LO {REL}/grablytic_0.0.2_amd64.deb &amp;&amp; sudo apt install ./grablytic_0.0.2_amd64.deb</code>
-          <p class="font-mono text-(--color-ink-faint) mt-2">arm64: curl -LO {REL}/grablytic_0.0.2_arm64.deb &amp;&amp; sudo apt install ./grablytic_0.0.2_arm64.deb</p>
+          <code class="text-(--color-terracotta) block overflow-x-auto select-all font-mono">curl -LO {REL}/{debX64} &amp;&amp; sudo apt install ./{debX64}</code>
+          <p class="font-mono text-(--color-ink-faint) mt-2">arm64: curl -LO {REL}/{debArm64} &amp;&amp; sudo apt install ./{debArm64}</p>
         </div>
         <div>
-          <p class="font-semibold text-(--color-ink) mb-1">Fedora / RHEL / openSUSE:</p>
-          <code class="text-(--color-terracotta) block overflow-x-auto select-all font-mono">sudo dnf install {REL}/grablytic-0.0.2-1.x86_64.rpm</code>
+          <p class="font-semibold text-(--color-ink) mb-1">Fedora / RHEL / openSUSE (x64):</p>
+          <code class="text-(--color-terracotta) block overflow-x-auto select-all font-mono">sudo dnf install {REL}/{rpmX64}</code>
+          <code class="text-(--color-terracotta) block overflow-x-auto select-all font-mono">sudo zypper install {REL}/{rpmX64}</code>
         </div>
         <div>
-          <p class="font-semibold text-(--color-ink) mb-1">Arch / Manjaro / EndeavourOS:</p>
-          <code class="text-(--color-terracotta) block overflow-x-auto select-all font-mono">sudo pacman -U {REL}/grablytic-0.0.2-1-x86_64.pkg.tar.zst</code>
+          <p class="font-semibold text-(--color-ink) mb-1">Arch / Manjaro / EndeavourOS (x64):</p>
+          <code class="text-(--color-terracotta) block overflow-x-auto select-all font-mono">sudo pacman -U {REL}/{archX64}</code>
         </div>
         <div>
-          <p class="font-semibold text-(--color-ink) mb-1">Portable tarball (any distro):</p>
-          <code class="text-(--color-terracotta) block overflow-x-auto select-all font-mono">tar xzf grablytic-0.0.2-linux-x64.tar.gz</code>
+          <p class="font-semibold text-(--color-ink) mb-1">Portable tarball (x64):</p>
+          <code class="text-(--color-terracotta) block overflow-x-auto select-all font-mono">tar xzf {tarX64}</code>
         </div>
       </div>
     </section>
@@ -219,7 +229,9 @@ const howtoJsonLd = {
         ))}
       </div>
       <div class="paper-tile p-5 sm:p-6 mt-4 text-xs sm:text-sm text-(--color-ink-muted) leading-relaxed">
-        <p>Unzip anywhere (e.g. <code class="font-mono text-(--color-terracotta)">%LOCALAPPDATA%\Grablytic</code>) and run the app — no installer, no admin rights. On first launch the bootstrapper fetches FFmpeg and the Deno runtime automatically, each SHA-256 verified. (WinGet submission for <code class="font-mono text-(--color-terracotta)">OnlyXianzo.Grablytic</code> is pending — not installable yet.)</p>
+        <p>Unzip anywhere (e.g. <code class="font-mono text-(--color-terracotta)">%LOCALAPPDATA%\Grablytic</code>) and run the app — no installer, no admin rights. On first launch the bootstrapper fetches FFmpeg and the Deno runtime automatically, each SHA-256 verified.</p>
+        <p class="mt-3">Or install with WinGet:</p>
+        <code class="font-mono text-(--color-terracotta) block overflow-x-auto select-all">winget install --id OnlyXianzo.Grablytic --exact --source winget</code>
       </div>
     </section>
 
